@@ -1,0 +1,18 @@
+# 배포 폴더의 pyproject.toml이 됩니다. torch만 CPU용 저장소에서 받고, 나머지는 PyPI에서 받습니다.
+# 바꾼 뒤에는 잠금 파일(deploy_uv.lock)도 다시 만들어야 합니다. 방법은 DEPLOY.md 참고
+[project]
+name = "beacon-app"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["torch", "numpy", "pandas", "scikit-learn", "streamlit>=1.68,<2"]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

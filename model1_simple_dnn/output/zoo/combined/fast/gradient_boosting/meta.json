@@ -1,0 +1,31 @@
+{
+  "id": "gradient_boosting",
+  "mode": "fast",
+  "data_kind": "combined",
+  "name": "GradientBoosting",
+  "family": "트리",
+  "kind": "sklearn",
+  "how": "작은 트리를 하나씩 더해 앞의 오차를 고쳐 가는 방식입니다. x와 y를 따로 학습합니다.",
+  "window_sec": 5,
+  "ma_size": 4,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 2958,
+  "train_samples": 4180,
+  "cv": {
+    "error_m": 1.855,
+    "alone_error_m": 2.084,
+    "within_1_5m": 0.448,
+    "within_2m": 0.628,
+    "within_3m": 0.863,
+    "zone_accuracy": 0.719,
+    "better_points": 11.0
+  },
+  "settings": {
+    "model": "MultiOutputRegressor(estimator=GradientBoostingRegressor(learning_rate=0.05,                                                          n_estimators=200,                                                          random_state=0,                                                          subsample=0.8))"
+  },
+  "load_s": 2.14,
+  "latency_ms": 3.2,
+  "trained_at": "2026-12-15 16:31"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "knn",
+  "mode": "accurate",
+  "data_kind": "combined",
+  "name": "kNN",
+  "family": "거리 기반",
+  "kind": "sklearn",
+  "how": "신호 모양이 가장 비슷한 학습 표본 10개의 위치를, 가까울수록 크게 반영해 평균합니다.",
+  "window_sec": 10,
+  "ma_size": 5,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 1528,
+  "train_samples": 2136,
+  "cv": {
+    "error_m": 1.769,
+    "alone_error_m": 2.199,
+    "within_1_5m": 0.481,
+    "within_2m": 0.642,
+    "within_3m": 0.876,
+    "zone_accuracy": 0.7,
+    "better_points": 11.0
+  },
+  "settings": {
+    "model": "Pipeline(steps=[('standardscaler', StandardScaler()),                 ('kneighborsregressor',                  KNeighborsRegressor(n_neighbors=10, weights='distance'))])"
+  },
+  "load_s": 0.02,
+  "latency_ms": 0.86,
+  "trained_at": "2026-12-15 16:26"
+}

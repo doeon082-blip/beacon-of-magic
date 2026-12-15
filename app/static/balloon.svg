@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="노란 풍선과 신호 물결">
+<path d="M30,50 Q26,58 32,62" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+<ellipse cx="30" cy="26" rx="18" ry="22" fill="#FFD60A" stroke="#0B1020" stroke-width="2.5"/>
+<path d="M26,47 L30,53 L34,47Z" fill="#FFD60A" stroke="#0B1020" stroke-width="2"/>
+<ellipse cx="23" cy="17" rx="4" ry="7" fill="#FFFFFF" opacity=".8" transform="rotate(20 23 17)"/>
+<path d="M52,14 Q58,26 52,38" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M58,8 Q67,26 58,44" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+</svg>

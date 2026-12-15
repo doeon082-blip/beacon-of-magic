@@ -1,0 +1,35 @@
+{
+  "id": "gru",
+  "mode": "fast",
+  "data_kind": "combined",
+  "name": "GRU (시간 5칸)",
+  "family": "RNN",
+  "kind": "seq",
+  "how": "최근 5개 묶음을 시간 순서대로 읽으며 기억을 갱신하고, 마지막 기억으로 위치를 계산합니다.",
+  "window_sec": 5,
+  "ma_size": 4,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 2958,
+  "train_samples": 4180,
+  "cv": {
+    "error_m": 1.873,
+    "alone_error_m": 2.039,
+    "within_1_5m": 0.408,
+    "within_2m": 0.625,
+    "within_3m": 0.87,
+    "zone_accuracy": 0.738,
+    "better_points": 6.0
+  },
+  "settings": {
+    "seeds": 3,
+    "epochs": 80,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "noise": 0.05
+  },
+  "load_s": 0.03,
+  "latency_ms": 2.23,
+  "trained_at": "2026-12-15 16:30"
+}

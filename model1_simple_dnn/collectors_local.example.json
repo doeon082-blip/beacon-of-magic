@@ -1,0 +1,10 @@
+{
+  "mine": "my-device-name",
+  "quarantine": {
+    "collector-a": "이유를 적습니다 (예: 좌표가 뒤집힌 것으로 보임)"
+  },
+  "unnamed": [],
+  "similar": [],
+  "recheck": "collector-a",
+  "reference": "collector-b"
+}

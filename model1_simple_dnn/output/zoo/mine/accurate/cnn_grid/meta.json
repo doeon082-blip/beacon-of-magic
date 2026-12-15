@@ -1,0 +1,33 @@
+{
+  "id": "cnn_grid",
+  "mode": "accurate",
+  "name": "격자 CNN (비콘 지도)",
+  "family": "CNN",
+  "kind": "grid",
+  "how": "방을 1m 격자 그림으로 만들고, 비콘이 있는 칸에 신호를 올려놓은 뒤 2D 합성곱으로 읽습니다.",
+  "window_sec": 10,
+  "ma_size": 5,
+  "data": "내 데이터만",
+  "points": 25,
+  "windows": 844,
+  "train_samples": 1356,
+  "cv": {
+    "error_m": 1.707,
+    "alone_error_m": 1.816,
+    "within_1_5m": 0.477,
+    "within_2m": 0.688,
+    "within_3m": 0.87,
+    "zone_accuracy": 0.746,
+    "better_points": 6.0
+  },
+  "settings": {
+    "seeds": 3,
+    "epochs": 80,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "noise": 0.05
+  },
+  "load_s": 0.02,
+  "latency_ms": 0.73,
+  "trained_at": "2026-12-15 15:37"
+}

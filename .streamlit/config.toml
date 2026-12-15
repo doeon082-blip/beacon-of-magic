@@ -1,0 +1,48 @@
+# Beacon of Magic 테마: 밤 서커스. 짙은 남색 바탕에 선명한 빨강과 노랑, 흰 글자.
+# 글자 대비를 높이려고 본문은 흰색에 가깝게, 기본 글자 크기는 17px, 제목은 굵은 글꼴을 씁니다.
+[client]
+toolbarMode = "minimal"   # 배포(Deploy) 단추 등 이 앱과 상관없는 메뉴를 숨김
+
+[theme]
+base = "dark"
+primaryColor = "#E3122D"              # 흰 글자가 4.7:1로 읽히는 빨강 (단추 색)
+backgroundColor = "#0B1020"
+secondaryBackgroundColor = "#1A2145"
+textColor = "#FFFFFF"
+linkColor = "#FFD60A"
+borderColor = "#5A66B8"
+baseRadius = "0.7rem"
+buttonRadius = "full"
+baseFontSize = 17
+baseFontWeight = 500
+font = "'Noto Sans KR':https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+headingFont = "'Black Han Sans':https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap"
+headingFontSizes = ["3.6rem", "2.4rem", "1.8rem", "1.4rem", "1.2rem", "1.05rem"]
+headingFontWeights = [400, 400, 400, 400, 400, 400]   # Black Han Sans는 굵기가 하나뿐이라 가짜 굵게를 피함
+metricValueFontSize = "2.4rem"
+metricValueFontWeight = 900
+linkUnderline = true
+paddingTop = "1rem"
+redColor = "#FF4D6A"
+orangeColor = "#FF9F1C"
+yellowColor = "#FFD60A"
+greenColor = "#3DFFA2"
+blueColor = "#4DB5FF"
+violetColor = "#B58CFF"
+grayColor = "#C5CBEA"
+dataframeHeaderBackgroundColor = "#E3122D"
+dataframeHeaderTextColor = "#FFFFFF"
+dataframeBorderColor = "#5A66B8"
+chartCategoricalColors = ["#FFD60A", "#FF4D6A", "#22E4FF", "#B58CFF", "#3DFFA2", "#FF9F1C", "#FF6FD8"]
+chartSequentialColors = ["#1A2145", "#3A1C5C", "#5E1B73", "#8A1B7A", "#B51D6B", "#DA2B52", "#F2493A", "#FF7A1F", "#FFAE0D", "#FFE14D"]
+
+[theme.sidebar]
+backgroundColor = "#A8001A"
+secondaryBackgroundColor = "#7D0014"
+textColor = "#FFFFFF"
+codeTextColor = "#FFFFFF"
+codeBackgroundColor = "#7D0014"
+borderColor = "#FF6B81"
+primaryColor = "#0B1020"
+linkColor = "#FFD60A"
+paddingTop = "0.5rem"

@@ -1,0 +1,35 @@
+{
+  "id": "dnn_128_64_32",
+  "mode": "accurate",
+  "data_kind": "combined",
+  "name": "DNN 큰 망 128-64-32",
+  "family": "신경망",
+  "kind": "dnn",
+  "how": "같은 입력을 층 세 개(128, 64, 32)로 읽는 더 큰 신경망입니다.",
+  "window_sec": 10,
+  "ma_size": 5,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 1528,
+  "train_samples": 2136,
+  "cv": {
+    "error_m": 1.713,
+    "alone_error_m": 1.85,
+    "within_1_5m": 0.459,
+    "within_2m": 0.694,
+    "within_3m": 0.914,
+    "zone_accuracy": 0.756,
+    "better_points": 10.0
+  },
+  "settings": {
+    "seeds": 3,
+    "epochs": 80,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "noise": 0.05
+  },
+  "load_s": 0.02,
+  "latency_ms": 0.82,
+  "trained_at": "2026-12-15 16:25"
+}

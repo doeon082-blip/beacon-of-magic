@@ -1,0 +1,29 @@
+{
+  "id": "knn_class",
+  "mode": "fast",
+  "name": "kNN 분류 (좌표 칸, 확률 평균)",
+  "family": "분류",
+  "kind": "classifier",
+  "how": "신호가 비슷한 학습 표본 10개가 어느 칸인지 투표한 비율로 가중한 위치를 답합니다.",
+  "window_sec": 5,
+  "ma_size": 4,
+  "data": "내 데이터만",
+  "points": 25,
+  "windows": 1566,
+  "train_samples": 2512,
+  "cv": {
+    "error_m": 1.951,
+    "alone_error_m": 2.403,
+    "within_1_5m": 0.407,
+    "within_2m": 0.581,
+    "within_3m": 0.84,
+    "zone_accuracy": 0.671,
+    "better_points": 8.0
+  },
+  "settings": {
+    "model": "Pipeline(steps=[('standardscaler', StandardScaler()),                 ('kneighborsclassifier',                  KNeighborsClassifier(n_neighbors=10, weights='distance'))])"
+  },
+  "load_s": 0.03,
+  "latency_ms": 0.84,
+  "trained_at": "2026-12-15 15:39"
+}

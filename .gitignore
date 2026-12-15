@@ -1,0 +1,38 @@
+# 가상환경과 캐시
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 서버에 올릴 파일 모음 (make_deploy.py가 다시 만듦)
+deploy/
+
+# 수집한 데이터: 다른 사람이 보낸 것이 섞여 있어 올리지 않음
+all_data/
+shared_data/
+data_inbox/
+merged/
+train_data/
+train_data_4beacon/
+synthetic_data/
+excel/
+plots/
+report/
+
+# 수집자 이름 설정 (개인 정보). 형식은 collectors_local.example.json
+model1_simple_dnn/collectors_local.json
+
+# 통합 데이터 모델의 학습 묶음: 다른 사람의 데이터에서 만든 것이라 올리지 않음. train_zoo.py combined로 다시 만들 수 있음
+model1_simple_dnn/output/zoo/combined/**/fit.npz
+
+# 지난 실험 보관본과 큰 중간 파일
+model1_simple_dnn/output/backup_v*/
+model1_simple_dnn/output/model1_target13.pt
+model1_simple_dnn/output/dataset.csv
+model1_simple_dnn/output/folds.csv
+
+# 실시간 수신 파일, 로그, 비밀 설정
+*.log
+beacon_live_feed.csv
+.streamlit/secrets.toml
+*.bak

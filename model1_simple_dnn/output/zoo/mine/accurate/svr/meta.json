@@ -1,0 +1,29 @@
+{
+  "id": "svr",
+  "mode": "accurate",
+  "name": "SVR",
+  "family": "커널",
+  "kind": "sklearn",
+  "how": "신호를 커널로 높은 차원에 올려 부드러운 곡면으로 위치를 맞춥니다. x와 y를 따로 학습합니다.",
+  "window_sec": 10,
+  "ma_size": 5,
+  "data": "내 데이터만",
+  "points": 25,
+  "windows": 844,
+  "train_samples": 1356,
+  "cv": {
+    "error_m": 1.89,
+    "alone_error_m": 2.331,
+    "within_1_5m": 0.429,
+    "within_2m": 0.627,
+    "within_3m": 0.857,
+    "zone_accuracy": 0.643,
+    "better_points": 7.0
+  },
+  "settings": {
+    "model": "Pipeline(steps=[('standardscaler', StandardScaler()),                 ('multioutputregressor',                  MultiOutputRegressor(estimator=SVR(C=10)))])"
+  },
+  "load_s": 0.12,
+  "latency_ms": 0.87,
+  "trained_at": "2026-12-15 15:37"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "random_forest",
+  "mode": "accurate",
+  "data_kind": "combined",
+  "name": "RandomForest",
+  "family": "트리",
+  "kind": "sklearn",
+  "how": "표본을 다시 뽑아 만든 결정 트리 300개의 평균입니다.",
+  "window_sec": 10,
+  "ma_size": 5,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 1528,
+  "train_samples": 2136,
+  "cv": {
+    "error_m": 1.72,
+    "alone_error_m": 1.946,
+    "within_1_5m": 0.493,
+    "within_2m": 0.671,
+    "within_3m": 0.882,
+    "zone_accuracy": 0.731,
+    "better_points": 9.0
+  },
+  "settings": {
+    "model": "RandomForestRegressor(min_samples_leaf=2, n_estimators=300, random_state=0)"
+  },
+  "load_s": 1.09,
+  "latency_ms": 10.09,
+  "trained_at": "2026-12-15 16:26"
+}

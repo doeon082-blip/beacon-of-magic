@@ -1,0 +1,31 @@
+{
+  "id": "extra_trees",
+  "mode": "fast",
+  "data_kind": "combined",
+  "name": "ExtraTrees",
+  "family": "트리",
+  "kind": "sklearn",
+  "how": "무작위로 자른 결정 트리 300개의 평균으로 위치를 계산합니다.",
+  "window_sec": 5,
+  "ma_size": 4,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 2958,
+  "train_samples": 4180,
+  "cv": {
+    "error_m": 1.865,
+    "alone_error_m": 2.07,
+    "within_1_5m": 0.445,
+    "within_2m": 0.612,
+    "within_3m": 0.861,
+    "zone_accuracy": 0.716,
+    "better_points": 9.0
+  },
+  "settings": {
+    "model": "ExtraTreesRegressor(min_samples_leaf=2, n_estimators=300, random_state=0)"
+  },
+  "load_s": 1.9,
+  "latency_ms": 16.08,
+  "trained_at": "2026-12-15 16:30"
+}

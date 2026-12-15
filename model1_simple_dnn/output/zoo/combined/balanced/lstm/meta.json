@@ -1,0 +1,35 @@
+{
+  "id": "lstm",
+  "mode": "balanced",
+  "data_kind": "combined",
+  "name": "LSTM (시간 5칸)",
+  "family": "RNN",
+  "kind": "seq",
+  "how": "GRU와 같은 방식이지만 기억 장치가 더 복잡한 순환 신경망입니다.",
+  "window_sec": 10,
+  "ma_size": 3,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 1528,
+  "train_samples": 2136,
+  "cv": {
+    "error_m": 1.791,
+    "alone_error_m": 1.934,
+    "within_1_5m": 0.432,
+    "within_2m": 0.646,
+    "within_3m": 0.878,
+    "zone_accuracy": 0.744,
+    "better_points": 8.0
+  },
+  "settings": {
+    "seeds": 3,
+    "epochs": 80,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "noise": 0.05
+  },
+  "load_s": 0.04,
+  "latency_ms": 2.17,
+  "trained_at": "2026-12-15 16:27"
+}

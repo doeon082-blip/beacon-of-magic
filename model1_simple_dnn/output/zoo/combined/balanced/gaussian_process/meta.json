@@ -1,0 +1,31 @@
+{
+  "id": "gaussian_process",
+  "mode": "balanced",
+  "data_kind": "combined",
+  "name": "가우시안 프로세스",
+  "family": "커널",
+  "kind": "sklearn",
+  "how": "학습 표본과의 닮음(커널)으로 위치와 불확실성을 함께 계산합니다.",
+  "window_sec": 10,
+  "ma_size": 3,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 1528,
+  "train_samples": 2136,
+  "cv": {
+    "error_m": 2.028,
+    "alone_error_m": 2.669,
+    "within_1_5m": 0.312,
+    "within_2m": 0.573,
+    "within_3m": 0.844,
+    "zone_accuracy": 0.733,
+    "better_points": 6.0
+  },
+  "settings": {
+    "model": "Pipeline(steps=[('standardscaler', StandardScaler()),                 ('gaussianprocessregressor',                  GaussianProcessRegressor(kernel=1**2 * RBF(length_scale=3) + WhiteKernel(noise_level=0.5),                                           normalize_y=True, random_state=0))])"
+  },
+  "load_s": 15.31,
+  "latency_ms": 0.98,
+  "trained_at": "2026-12-15 16:28"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "logistic_class",
+  "mode": "accurate",
+  "name": "로지스틱 분류 (좌표 칸, 확률 평균)",
+  "family": "분류",
+  "kind": "classifier",
+  "how": "학습한 좌표 하나하나를 '칸'으로 보고 어느 칸일 확률을 구한 뒤, 확률로 가중한 위치를 답합니다.",
+  "window_sec": 10,
+  "ma_size": 5,
+  "data": "내 데이터만",
+  "points": 25,
+  "windows": 844,
+  "train_samples": 1356,
+  "cv": {
+    "error_m": 1.878,
+    "alone_error_m": 2.252,
+    "within_1_5m": 0.421,
+    "within_2m": 0.588,
+    "within_3m": 0.848,
+    "zone_accuracy": 0.611,
+    "better_points": 7.0
+  },
+  "settings": {
+    "model": "Pipeline(steps=[('standardscaler', StandardScaler()),                 ('logisticregression',                  LogisticRegression(C=3.0, max_iter=3000))])"
+  },
+  "load_s": 0.08,
+  "latency_ms": 0.55,
+  "trained_at": "2026-12-15 15:37"
+}

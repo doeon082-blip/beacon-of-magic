@@ -1,0 +1,35 @@
+{
+  "id": "dnn_64_32",
+  "mode": "fast",
+  "data_kind": "combined",
+  "name": "DNN 64-32 (지금 쓰는 모델)",
+  "family": "신경망",
+  "kind": "dnn",
+  "how": "비콘 6개의 신호와 잡힘 여부, 거리식 위치 추정까지 14개를 받아 층 두 개(64, 32)를 거쳐 x, y를 계산합니다.",
+  "window_sec": 5,
+  "ma_size": 4,
+  "data": "통합 데이터 (내 기기와 다른 수집자, 직선 보정)",
+  "collectors": 9,
+  "points": 56,
+  "windows": 2958,
+  "train_samples": 4180,
+  "cv": {
+    "error_m": 1.843,
+    "alone_error_m": 1.981,
+    "within_1_5m": 0.439,
+    "within_2m": 0.633,
+    "within_3m": 0.874,
+    "zone_accuracy": 0.727,
+    "better_points": 0.0
+  },
+  "settings": {
+    "seeds": 3,
+    "epochs": 80,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "noise": 0.05
+  },
+  "load_s": 0.02,
+  "latency_ms": 1.16,
+  "trained_at": "2026-12-15 16:28"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "cnn_1d",
+  "mode": "balanced",
+  "name": "1D-CNN (시간 5칸)",
+  "family": "CNN",
+  "kind": "seq",
+  "how": "최근 10초 묶음 5개(50초)를 시간 방향으로 훑는 합성곱으로 읽어 위치를 계산합니다.",
+  "window_sec": 10,
+  "ma_size": 3,
+  "data": "내 데이터만",
+  "points": 25,
+  "windows": 844,
+  "train_samples": 1356,
+  "cv": {
+    "error_m": 1.905,
+    "alone_error_m": 2.199,
+    "within_1_5m": 0.418,
+    "within_2m": 0.602,
+    "within_3m": 0.844,
+    "zone_accuracy": 0.673,
+    "better_points": 4.0
+  },
+  "settings": {
+    "seeds": 3,
+    "epochs": 80,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "noise": 0.05
+  },
+  "load_s": 0.02,
+  "latency_ms": 0.72,
+  "trained_at": "2026-12-15 15:37"
+}

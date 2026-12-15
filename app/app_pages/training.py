@@ -18,7 +18,8 @@ with about_tab:
     st.write("이 앱의 모델은 모두 **지도학습(회귀)** 입니다. 신호를 모은 자리의 좌표를 정답으로 알려 주고, 신호만 보고 그 좌표(x, y)를 내도록 가르칩니다. "
              "정답을 아는 신호로 배우고, 정답을 모르는 처음 가는 자리에서 쓰는 것이 목적입니다.")
     st.mermaid_chart("""
-flowchart LR
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"padding": 18}}}%%
+flowchart TD
     A["비콘 6개 신호"] --> B["10초 묶음: 비콘마다 가장 센 값"]
     B --> C["최근 묶음 몇 개를 합쳐 흔들림 줄이기"]
     C --> D["입력 14개: 신호 6, 잡힘 6, 거리식 위치 2"]
@@ -30,7 +31,7 @@ flowchart LR
     families = pd.DataFrame([{"모델": s.name, "계열": s.family, "배우는 방식": {"dnn": "신경망: 오차를 줄이는 방향으로 가중치를 조금씩 고침", "seq": "신경망: 시간 순서의 신호를 읽으며 가중치를 고침",
                                                                     "grid": "신경망: 방 지도 그림을 읽으며 가중치를 고침", "sklearn": "학습 표본을 저장하고 규칙 또는 곡면을 만듦",
                                                                     "classifier": "좌표를 칸으로 나눠 칸마다 확률을 배움"}[s.kind], "설명": s.how} for s in zoo.SPECS.values()])
-    st.dataframe(families, hide_index=True, alt="모델별 계열과 배우는 방식과 설명", column_config={"설명": st.column_config.TextColumn(width="large")})
+    st.table(families, hide_index=True, alt="모델별 계열과 배우는 방식과 설명")
     st.subheader("신경망 학습 설정", anchor=False)
     settings = pd.DataFrame([
         ("에폭 (전체 데이터를 도는 횟수)", kfold.EPOCHS, "20 이하는 덜 배움, 200 이상은 외움. 40~160이 적당했습니다."),
@@ -41,7 +42,7 @@ flowchart LR
         ("손실 함수", "SmoothL1", "튀는 표본의 영향이 제곱 오차보다 작음"),
         ("시드 (초기값) 개수", len(kfold.SEEDS), "여러 번 학습해 평균"),
     ], columns=["설정", "값", "뜻"]).astype({"값": str})
-    st.dataframe(settings, hide_index=True, alt="신경망 학습 설정과 뜻", column_config={"뜻": st.column_config.TextColumn(width="large")})
+    st.table(settings, hide_index=True, alt="신경망 학습 설정과 뜻")
     st.write("**시험 방식**: 내가 모은 좌표 25곳을 하나씩 빼고 학습한 뒤, 빼 놓은 좌표를 맞히게 합니다. 같은 좌표의 신호가 학습과 시험에 같이 들어가지 않아서 처음 가는 자리의 성능을 잽니다. "
              "통합 데이터도 같은 좌표를 모든 수집자에서 뺍니다.")
 
@@ -114,7 +115,7 @@ with demo_tab:
             if row["epoch"] % 5 == 0 or row["stopped"] or row["epoch"] == epochs:
                 with chart_slot.container():
                     frame = pd.DataFrame(history).rename(columns={"epoch": "에폭", "train_m": "학습 오차", "val_m": "검증 오차"})[["에폭", "학습 오차", "검증 오차"]].round(3)
-                    st.echarts_chart({"legend": {"top": 0}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 14}, "grid": {"left": 55, "right": 20, "top": 50, "bottom": 45},
+                    c.echart({"legend": {"top": 0}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 16}, "grid": {"left": 55, "right": 20, "top": 50, "bottom": 45},
                                       "dataset": {"source": frame}, "xAxis": {"type": "category", "name": "에폭"}, "yAxis": {"type": "value", "name": "오차 (m)", "min": 0.8, "max": 4},
                                       "series": [{"type": "line", "showSymbol": False, "encode": {"x": "에폭", "y": "학습 오차"}}, {"type": "line", "showSymbol": False, "encode": {"x": "에폭", "y": "검증 오차"}}]},
                                      height=300, alt="학습이 진행되는 동안 학습 오차와 검증 오차가 줄어드는 모습")
@@ -139,9 +140,9 @@ with demo_tab:
         c.metrics([("학습 데이터", saved["label"]), ("학습 오차", f"{saved['history'][-1]['train_m']:.2f} m"), ("검증 오차", f"{saved['history'][-1]['val_m']:.2f} m"),
                    ("새 좌표 오차 (서비스 방식)", f"{saved['error_served']:.2f} m"), ("걸린 시간", f"{saved['seconds']:.1f}초")])
         series = [c.marker("진짜 위치", saved["truth"], size=28, ripple=True),
-                  {"type": "scatter", "name": "묶음마다의 추정", "symbolSize": 9, "data": saved["guess"].round(2).tolist()},
+                  {"type": "scatter", "name": "묶음마다의 추정", "symbolSize": 11, "data": saved["guess"].round(2).tolist()},
                   c.marker("평균 추정", saved["guess"].mean(axis=0), size=22, symbol="diamond")]
         c.room_chart(series, alt="학습에서 뺀 좌표의 진짜 위치와 데모 모델이 묶음마다 낸 추정 위치", height=520)
-        st.caption(c.MAP_HELP)
+        st.write(c.MAP_HELP)
         st.write(f"모델 단독 오차는 {saved['error_alone']:.2f} m이고, 서비스 방식(거리 모델과 반씩 섞기)은 {saved['error_served']:.2f} m입니다. 시험 좌표 하나의 결과라 운이 섞입니다. "
                  "25개 좌표 전체 결과는 모델 연구소의 순위표를 보세요.")

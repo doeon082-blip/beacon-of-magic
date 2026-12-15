@@ -54,7 +54,7 @@ guide = [
 ]
 for row in (guide[:3], guide[3:]):
     for col, (path, title, icon, text) in zip(st.columns(3), row):
-        with col.container(border=True, height=170):
+        with col.container(border=True, height=220):
             st.page_link(path, label=title, icon=icon)
             st.write(text)
 

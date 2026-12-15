@@ -93,7 +93,7 @@ else:
         for (name, frame), symbol in zip(tables.items(), ["circle", "diamond"]):
             now = frame.iloc[step - 1]
             shown.append((name, now))
-            series += [{"type": "line", "name": f"{name} 경로", "symbolSize": 6, "data": frame.iloc[:step][["x", "y"]].values.tolist()},
+            series += [{"type": "line", "name": f"{name} 경로", "symbolSize": 11, "data": frame.iloc[:step][["x", "y"]].values.tolist()},
                        c.marker(f"{name} 현재", (now.x, now.y), size=24, symbol=symbol)]
         cols = st.columns(len(shown))
         for col, (name, now) in zip(cols, shown):

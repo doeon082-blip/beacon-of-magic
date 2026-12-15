@@ -63,9 +63,10 @@ def net_guess(net, mean, std, inputs: np.ndarray, pos: np.ndarray) -> np.ndarray
         return net(torch.from_numpy(inputs), torch.from_numpy(pos)).numpy() * std + mean
 
 
-def run_fold(job: tuple) -> list[tuple]:
-    """job = (좌표 번호 i, 모드[, 데이터 종류]). 좌표 i를 시험으로 빼고, 모든 모델을 같은 학습 데이터로 학습해 시험 오차를 돌려줍니다.
-    시험은 항상 내가 모은 그 좌표의 묶음입니다. 학습은 데이터 종류에 따라 내 데이터만 또는 통합 데이터(그 좌표는 모든 수집자에서 뺌)입니다."""
+def fold_predictions(job: tuple) -> dict:
+    """job = (좌표 번호 i, 모드[, 데이터 종류]). 좌표 i를 시험으로 빼고, 모든 모델을 같은 학습 데이터로 학습해 그 좌표의 예측을 돌려줍니다.
+    시험은 항상 내가 모은 그 좌표의 묶음입니다. 학습은 데이터 종류에 따라 내 데이터만 또는 통합 데이터(그 좌표는 모든 수집자에서 뺌)입니다.
+    돌려주는 값: 정답, 거리 모델 답, 모델 id별 답, 분류 모델의 한 칸만 고른 답, 시험 입력"""
     i, mode, *rest = job
     data = rest[0] if rest else "mine"
     torch.set_num_threads(1)
@@ -108,6 +109,13 @@ def run_fold(job: tuple) -> list[tuple]:
     ):
         guess[model_id] = np.mean([net_guess(*train_net(make, data, pos, y, seed), data_test, pos_test) for seed in SEEDS], axis=0)
 
+    return {"i": i, "truth": truth, "distance": distance, "guess": guess, "hard": hard, "x_test": x_test}
+
+
+def run_fold(job: tuple) -> list[tuple]:
+    """fold_predictions의 예측을 오차로 바꿉니다. (이름, 좌표 번호, 좌표, 모델만 오차, 서비스 방식 오차, 구역이 맞았는지)"""
+    r = fold_predictions(job)
+    i, truth, distance, guess, hard = r["i"], r["truth"], r["distance"], r["guess"], r["hard"]
     preds = {SPECS[m].name: g for m, g in guess.items()}
     preds.update({name: hard[m] for name, m in HARD.items()})
     preds.update({name: np.mean([guess[m] for m in members], axis=0) for name, members in MIXES.items()})

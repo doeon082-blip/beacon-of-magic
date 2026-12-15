@@ -37,18 +37,18 @@ with ranking_tab:
                    ("목표 1.5 m까지", f"{best.error_m - c.TARGET_M:+.2f} m"), ("시험한 기법", f"{len(real)}가지")])
         wide = pd.DataFrame({"model": view.model, **{fam: view.error_m.where(view.family == fam).round(3) for fam in picked}})
         series = [{"type": "bar", "name": fam, "stack": "all", "encode": {"x": fam, "y": "model"},
-                   **({"markLine": {"symbol": "none", "data": [{"xAxis": c.TARGET_M}], "label": {"formatter": "목표 1.5 m"}}} if i == 0 else {})}
+                   **({"markLine": {"symbol": "none", "data": [{"xAxis": c.TARGET_M}], "lineStyle": {"color": "#FFD60A", "width": 2}, "label": {"formatter": "목표 1.5 m", "position": "end", "color": "#FFD60A", "fontSize": 16, "fontWeight": "bold"}}} if i == 0 else {})}
                   for i, fam in enumerate(picked)]
-        st.echarts_chart({"legend": {}, "tooltip": {}, "grid": {"left": 230, "right": 30, "top": 40, "bottom": 30},
+        c.echart({"legend": {}, "tooltip": {}, "grid": {"left": 230, "right": 30, "top": 40, "bottom": 30},
                           "dataset": {"source": wide}, "xAxis": {"type": "value", "name": "오차 (m)", "min": 1.0},
                           "yAxis": {"type": "category", "inverse": True}, "series": series},
-                         height=70 + 26 * len(view), alt=f"{choices[data]}로 학습한 {c.MODE_LABELS[mode]} 모드에서 기법별 평균 오차. 1위는 {best.model.split(' (')[0]}이고 목표 1.5m에는 모두 못 미침")
+                         height=60 + 40 * len(view), alt=f"{choices[data]}로 학습한 {c.MODE_LABELS[mode]} 모드에서 기법별 평균 오차. 1위는 {best.model.split(' (')[0]}이고 목표 1.5m에는 모두 못 미침")
         st.dataframe(view.rename(columns={"model": "모델", "family": "계열", "error_m": "오차 (m)", "alone_error_m": "모델만 (m)", "within_1_5m": "1.5m 이내",
                                           "within_2m": "2m 이내", "within_3m": "3m 이내", "zone_accuracy": "구역 맞히기", "better_points": "DNN보다 좋은 좌표"}),
                      hide_index=True, alt="기법별 오차와 정확도 표",
                      column_config={"오차 (m)": st.column_config.NumberColumn(format="%.3f"), "모델만 (m)": st.column_config.NumberColumn(format="%.3f"),
                                     **{k: st.column_config.ProgressColumn(k, min_value=0, max_value=1, format="percent") for k in ("1.5m 이내", "2m 이내", "3m 이내", "구역 맞히기")}})
-        st.caption("시험: 내가 모은 좌표를 하나씩 빼고 그 좌표를 맞히게 합니다. 오차는 '서비스 방식'(모델 답과 거리 모델 답을 반씩 섞음)이고, '모델만'은 섞지 않은 값입니다. "
+        st.write("시험: 내가 모은 좌표를 하나씩 빼고 그 좌표를 맞히게 합니다. 오차는 '서비스 방식'(모델 답과 거리 모델 답을 반씩 섞음)이고, '모델만'은 섞지 않은 값입니다. "
                    "분류 모델은 학습한 좌표 칸 사이에서만 답할 수 있어 새 좌표에서 불리합니다.")
         mixes = compare[compare.family == "섞기"]
         if not mixes.empty:
@@ -69,7 +69,7 @@ with data_tab:
         better = int((table["차이 (통합 - 내 데이터)"] < 0).sum())
         c.metrics([("통합이 더 나은 모델", f"{better} / {len(table)}개"), ("평균 차이", f"{table['차이 (통합 - 내 데이터)'].mean():+.3f} m"),
                    ("내 데이터 1위", table.loc[table[zoo.DATA["mine"]].idxmin(), "model"].split(" (")[0]), ("통합 데이터 1위", table.loc[table[zoo.DATA["combined"]].idxmin(), "model"].split(" (")[0])])
-        st.echarts_chart({"legend": {"top": 0}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 14}, "grid": {"left": 50, "right": 20, "top": 50, "bottom": 120},
+        c.echart({"legend": {"top": 0}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 16}, "grid": {"left": 50, "right": 20, "top": 50, "bottom": 120},
                           "dataset": {"source": table[["model", zoo.DATA["mine"], zoo.DATA["combined"]]]}, "xAxis": {"type": "category", "axisLabel": {"rotate": 50, "interval": 0}},
                           "yAxis": {"type": "value", "name": "오차 (m)", "min": 1.2}, "series": [{"type": "bar"}, {"type": "bar"}]},
                          height=540, alt=f"{c.MODE_LABELS[mode]} 모드에서 기법마다 내 데이터로 학습한 모델과 통합 데이터로 학습한 모델의 오차 비교")
@@ -86,7 +86,7 @@ with speed_tab:
     else:
         names = [m for m in real.model]
         wide = pd.DataFrame({"model": names, **{c.MODE_LABELS[k]: [f.set_index("model").error_m.get(m, np.nan) for m in names] for k, f in done.items()}})
-        st.echarts_chart({"legend": {}, "tooltip": {"trigger": "axis"}, "grid": {"left": 50, "right": 20, "top": 40, "bottom": 110},
+        c.echart({"legend": {}, "tooltip": {"trigger": "axis"}, "grid": {"left": 50, "right": 20, "top": 40, "bottom": 110},
                           "dataset": {"source": wide.round(3)}, "xAxis": {"type": "category", "axisLabel": {"rotate": 50, "interval": 0}},
                           "yAxis": {"type": "value", "name": "오차 (m)", "min": 1.2}, "series": [{"type": "bar"} for _ in done]},
                          height=520, alt="기법마다 정확·균형·빠름 모드의 오차. 구간이 짧을수록 오차가 커짐")
@@ -95,15 +95,15 @@ with speed_tab:
     if sweep is None:
         st.info("반응 속도 시험 결과가 아직 없습니다.")
     else:
-        st.caption("A 자리에 있다가 B 자리로 옮겼을 때(B 좌표는 학습에서 뺌), 옮긴 지 몇 초 뒤에 얼마나 틀리는지. 걸어서 움직인 기록이 아니라 자리를 바꿔 이어 붙인 시험이라 실제보다 단순합니다.")
+        st.write("A 자리에 있다가 B 자리로 옮겼을 때(B 좌표는 학습에서 뺌), 옮긴 지 몇 초 뒤에 얼마나 틀리는지. 걸어서 움직인 기록이 아니라 자리를 바꿔 이어 붙인 시험이라 실제보다 단순합니다.")
         methods = st.pills("평탄화 방식", list(sweep.method), selection_mode="multi", default=list(sweep.method[:3]), key="lab_methods")
         if methods:
             cols = ["after_10s_m", "after_20s_m", "after_30s_m", "after_40s_m", "after_50s_m"]
             chosen = sweep.set_index("method").loc[methods]
             line = pd.DataFrame({"옮긴 뒤": ["10초", "20초", "30초", "40초", "50초"], **{m: chosen.loc[m, cols].astype(float).round(2).values for m in methods}})
-            st.echarts_chart({"legend": {}, "tooltip": {"trigger": "axis"}, "grid": {"left": 50, "right": 20, "top": 50, "bottom": 40},
+            c.echart({"legend": {}, "tooltip": {"trigger": "axis"}, "grid": {"left": 50, "right": 20, "top": 50, "bottom": 40},
                               "dataset": {"source": line}, "xAxis": {"type": "category"}, "yAxis": {"type": "value", "name": "오차 (m)"},
-                              "series": [{"type": "line", "symbolSize": 8, "markLine": {"symbol": "none", "data": [{"yAxis": 2, "name": "2 m"}]}} if i == 0 else {"type": "line", "symbolSize": 8}
+                              "series": [{"type": "line", "symbolSize": 10, "markLine": {"symbol": "none", "data": [{"yAxis": 2, "name": "2 m"}]}} if i == 0 else {"type": "line", "symbolSize": 8}
                                          for i, _ in enumerate(methods)]},
                              height=380, alt="옮긴 뒤 시간이 지날수록 오차가 줄어드는 정도, 평탄화 방식별")
             st.dataframe(sweep.rename(columns={"method": "방식", "window_sec": "묶음 (초)", "windows": "묶음 개수", "decay_db": "감쇠 (dB)", "span_sec": "구간 (초)",
@@ -115,13 +115,13 @@ with speed_tab:
     metas = [m for m in metas if m and m.get("cv") and "latency_ms" in m]
     if metas:
         scatter = pd.DataFrame({"model": [m["name"] for m in metas], "ms": [m["latency_ms"] for m in metas], "error": [round(m["cv"]["error_m"], 3) for m in metas]})
-        st.echarts_chart({"tooltip": {"trigger": "item"}, "grid": {"left": 60, "right": 30, "top": 30, "bottom": 50},
+        c.echart({"tooltip": {"trigger": "item"}, "grid": {"left": 60, "right": 30, "top": 30, "bottom": 50},
                           "xAxis": {"type": "log", "name": "한 번 계산 (ms, 로그 눈금)"}, "yAxis": {"type": "value", "name": "오차 (m)", "min": 1.5},
                           "dataset": {"source": scatter},
                           "series": [{"type": "scatter", "symbolSize": 14, "encode": {"x": "ms", "y": "error", "tooltip": ["model", "ms", "error"]},
-                                      "label": {"show": True, "formatter": "{@model}", "position": "right", "fontSize": 10}}]},
+                                      "label": {"show": True, "formatter": "{@model}", "position": "right", "fontSize": 16}}]},
                          height=420, alt="모델별 한 번 계산하는 시간과 오차. 대부분 1~10ms로 충분히 빠름")
-        st.caption("묶음 하나(10초치 신호)를 읽어 위치를 내는 데 걸리는 시간, 이 컴퓨터의 CPU 기준입니다. 모든 모델이 10ms 안쪽이라 지연은 계산이 아니라 신호를 모으는 시간(평탄화 구간)에서 생깁니다.")
+        st.write("묶음 하나(10초치 신호)를 읽어 위치를 내는 데 걸리는 시간, 이 컴퓨터의 CPU 기준입니다. 모든 모델이 10ms 안쪽이라 지연은 계산이 아니라 신호를 모으는 시간(평탄화 구간)에서 생깁니다.")
 
 with test_tab:
     ready = c.zoo_models(mode, data)
@@ -148,7 +148,7 @@ with test_tab:
         values = {r["비콘"]: (None if pd.isna(r["신호 (dBm)"]) else float(r["신호 (dBm)"])) for _, r in edited.iterrows()}
         if sum(v is not None for v in values.values()) >= 2:
             inp = zoo.values_inputs(values, mode)
-            st.caption("시간 모델(CNN·RNN)은 같은 신호를 되풀이해서 읽습니다 (가만히 서 있는 경우).")
+            st.write("시간 모델(CNN·RNN)은 같은 신호를 되풀이해서 읽습니다 (가만히 서 있는 경우).")
         else:
             st.warning("비콘 신호를 두 개 이상 넣어 주세요.")
     else:
@@ -162,7 +162,7 @@ with test_tab:
                 step = st.slider("시점", 1, len(everything), len(everything), key="lab_step") if len(everything) > 1 else 1
                 inp = everything.take([step - 1])
                 span = c.pre.MODES[mode]["window_sec"] * c.pre.MODES[mode]["ma_size"]
-                st.caption(f"{inp.times[0][1]:%H:%M:%S} 시점 (직전 {span}초 구간의 신호)")
+                st.write(f"{inp.times[0][1]:%H:%M:%S} 시점 (직전 {span}초 구간의 신호)")
     if inp is not None:
         pick = st.pills("시험할 모델", list(names), selection_mode="multi", default=list(names), format_func=names.get, key="lab_pick")
         readout = st.segmented_control("답 보기", ["모델 단독", "서비스 방식"], default="모델 단독", required=True, key="lab_readout",
@@ -197,7 +197,7 @@ with about_tab:
         with st.expander(f"{meta['name']}" + (f"  ·  오차 {score:.3f} m" if score else ""), icon=":material/model_training:"):
             st.badge(meta["family"], color="violet")
             st.write(meta["how"])
-            st.caption(zoo.SPECS[model_id].note)
+            st.write(zoo.SPECS[model_id].note)
             c.metrics([("학습 좌표", f"{meta['points']}곳"), ("학습 묶음", f"{meta['windows']:,}개"), ("균형 맞춘 표본", f"{meta['train_samples']:,}개"),
                        ("한 번 계산", f"{meta.get('latency_ms', 0):.1f} ms")])
             st.json(meta.get("settings", {}), expanded=False)

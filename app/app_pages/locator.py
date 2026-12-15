@@ -21,9 +21,10 @@ def signal_panel(frame: pd.DataFrame):
     """비콘 6개의 최근 신호: 숫자 6칸과 최근 90초 그래프."""
     now = datetime.now().timestamp()
     recent = frame[frame.epoch > now - 10]
-    for col, beacon in zip(st.columns(len(c.BEACONS)), c.BEACONS):
-        values = recent[recent.beacon_id == beacon].rssi
-        col.metric(f"{beacon} (dBm)", f"{values.median():.0f}" if len(values) else "안 들림", f"최근 10초 {len(values)}번" if len(values) else None, delta_color="off", border=True)
+    for row in range(2):  # 3칸씩 두 줄: 한 칸이 넓어야 숫자와 설명이 잘리지 않음
+        for col, beacon in zip(st.columns(3), c.BEACONS[row * 3:row * 3 + 3]):
+            values = recent[recent.beacon_id == beacon].rssi
+            col.metric(f"{beacon} (dBm)", f"{values.median():.0f}" if len(values) else "없음", f"10초간 {len(values)}번" if len(values) else "안 들림", delta_color="off", delta_arrow="off", border=True)
     if not len(frame):
         return
     shown = frame[frame.epoch > now - SIGNAL_SECONDS].copy()
@@ -32,11 +33,11 @@ def signal_panel(frame: pd.DataFrame):
     wide.index.name = "초 전"
     wide = wide.reset_index()
     wide = wide.astype(object).where(wide.notna(), None)
-    st.echarts_chart({"legend": {"top": 0, "textStyle": {"fontSize": 14}}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 14},
+    c.echart({"legend": {"top": 0, "textStyle": {"fontSize": 16}}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 16},
                       "grid": {"left": 60, "right": 20, "top": 50, "bottom": 50}, "dataset": {"source": wide},
-                      "xAxis": {"type": "category", "name": "초 전", "inverse": False}, "yAxis": {"type": "value", "name": "신호 (dBm)", "min": -90, "max": -30},
-                      "series": [{"type": "line", "name": b, "encode": {"x": "초 전", "y": b}, "connectNulls": True, "symbolSize": 7} for b in c.BEACONS]},
-                     height=300, alt="비콘 여섯 개의 최근 90초 신호 세기. 선이 끊기면 그때 그 비콘이 안 들렸다는 뜻")
+                      "xAxis": {"type": "category", "name": "초 전", "inverse": False}, "yAxis": {"type": "value", "name": "신호 (dBm)", "min": -85, "max": -40},
+                      "series": [{"type": "line", "name": b, "encode": {"x": "초 전", "y": b}, "connectNulls": True, "symbolSize": 10} for b in c.BEACONS]},
+                     height=380, alt="비콘 여섯 개의 최근 90초 신호 세기. 선이 끊기면 그때 그 비콘이 안 들렸다는 뜻")
 
 
 # ---------- 위의 공통 선택 ----------
@@ -93,6 +94,7 @@ with live_tab:
                      y_col.slider("내 실제 y (m)", 0.0, float(c.ROOM_H), 4.0, 0.5, key="live_y", help="원점은 오른쪽 맨 위. 아래로 갈수록 커집니다."))
 
         @st.fragment(run_every=2)
+        @c.guarded
         def live_view():
             if not scanning():
                 tail = LOG.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-3:] if LOG.exists() else []
@@ -129,7 +131,8 @@ with live_tab:
                         track.position, jumped = np.array(raw, dtype=float), False
                     flagged += int(jumped)
                 guess = track.position
-                label = f"내 위치 ({names[model_id]})" if i == 0 else names[model_id]
+                short = names[model_id].split(" (")[0]   # 범례가 길어 겹치지 않게 괄호 설명은 뗌
+                label = f"내 위치 ({short})" if i == 0 else short
                 answers.append({"모델": names[model_id], "x": round(float(guess[0]), 2), "y": round(float(guess[1]), 2),
                                 **({"오차 (m)": round(c.distance(guess, truth), 2)} if truth else {})})
                 series.append(c.marker(label, guess, size=26 if i == 0 else 18, symbol=SYMBOLS[i % len(SYMBOLS)], ripple=i == 0))
@@ -142,13 +145,13 @@ with live_tab:
             if truth:
                 series.append(c.marker("진짜 위치", truth, size=24, ripple=True))
             age = datetime.now().timestamp() - frame.epoch.max()
-            c.metrics([("잡힌 비콘", f"{heard} / 6"), ("마지막 신호", f"{age:.0f}초 전"), ("쓰는 구간", f"{span}초"), ("받은 기록", f"{len(frame)}줄 (최근 150초)")])
+            c.metrics([("잡힌 비콘", f"{heard} / 6"), ("마지막 신호", f"{age:.0f}초 전"), ("쓰는 구간", f"{span}초"), ("받은 기록", f"{len(frame)}줄")])
             if heard < 3:
                 st.warning("잡힌 비콘이 3개 미만이라 위치가 불안정합니다. 방 안쪽으로 가 보세요.")
             if age > 15:
                 st.warning("15초 넘게 새 신호가 없습니다. 비콘 근처로 가거나 수신을 다시 시작해 보세요.")
             c.room_chart(series, alt="지금 내 위치의 모델별 추정과 최근 경로", height=560, key="live_map")
-            st.caption(c.MAP_HELP)
+            st.write(c.MAP_HELP)
             st.dataframe(pd.DataFrame(answers), hide_index=True, alt="모델별 지금 추정 좌표와 실제 위치와의 오차")
 
         live_view()
@@ -185,6 +188,7 @@ with demo_tab:
             st.session_state.demo_step, st.session_state.demo_playing = 1, False
 
         @st.fragment(run_every=seconds if st.session_state.get("demo_playing") else None)
+        @c.guarded
         def demo_view():
             if st.session_state.demo_playing:
                 if st.session_state.demo_step < total:
@@ -200,11 +204,11 @@ with demo_tab:
                       c.marker("진짜 위치", truth_path[t], size=28, ripple=True)]
             series += [c.marker(names[m], g[t], size=18, symbol=SYMBOLS[i % len(SYMBOLS)]) for i, (m, g) in enumerate(shown.items())]
             c.room_chart(series, alt="A에서 B로 옮겨 가는 동안 진짜 위치와 모델별 추정 위치", height=520, key="demo_map")
-            st.caption(c.MAP_HELP)
+            st.write(c.MAP_HELP)
             errors = pd.DataFrame({"묶음": [str(i + 1) for i in range(total)], **{names[m]: np.linalg.norm(g - truth_path, axis=1).round(2) for m, g in shown.items()}})
-            st.echarts_chart({"legend": {"top": 0}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 14}, "grid": {"left": 50, "right": 20, "top": 40, "bottom": 40},
+            c.echart({"legend": {"top": 0}, "tooltip": {"trigger": "axis"}, "textStyle": {"fontSize": 16}, "grid": {"left": 50, "right": 20, "top": 40, "bottom": 40},
                               "dataset": {"source": errors}, "xAxis": {"type": "category", "name": "묶음 번호"}, "yAxis": {"type": "value", "name": "오차 (m)"},
-                              "series": [{"type": "line", "symbolSize": 7, **({"markLine": {"symbol": "none", "data": [{"xAxis": str(before + 1)}], "label": {"formatter": "B로 이동"}}} if i == 0 else {})}
+                              "series": [{"type": "line", "symbolSize": 10, **({"markLine": {"symbol": "none", "data": [{"xAxis": str(before + 1)}], "label": {"formatter": "B로 이동"}}} if i == 0 else {})}
                                          for i, _ in enumerate(shown)]},
                              height=300, alt="B로 옮긴 뒤 묶음이 지날수록 모델별 오차가 줄어드는 모습")
 

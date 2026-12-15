@@ -32,7 +32,7 @@ legend = pd.DataFrame({
     "모양": ["노란 삼각형", "흰 점 (물결이 퍼짐)", "색 점", "점선 사각형"],
     "뜻": ["비콘. 이름과 좌표가 같이 적혀 있습니다. 위치는 비콘 파일의 값으로 고정이고 이 앱에서 바꾸지 않습니다.",
           "진짜 위치. 정답을 알고 있을 때만 나옵니다.", "모델이 추정한 위치. 모델마다 색이 다릅니다.", "방의 경계. 가로 7 m, 세로 8 m."]})
-st.dataframe(legend, hide_index=True, alt="지도에 나오는 모양과 그 뜻")
+st.table(legend, hide_index=True, alt="지도에 나오는 모양과 그 뜻")
 
 st.header("메뉴별 안내", anchor=False)
 pages = [
@@ -59,7 +59,7 @@ st.write("**내 데이터**는 내 기기로 모은 25개 좌표의 신호입니
 modes = pd.DataFrame({"모드": [m["label"] for m in c.pre.MODES.values()], "구간": [f"{m['window_sec']}초 x {m['ma_size']}개 = {m['window_sec'] * m['ma_size']}초" for m in c.pre.MODES.values()],
                       "특징": ["가장 정확합니다. 처음 위치가 나오기까지 가장 오래 걸립니다.", "정확도와 속도의 중간입니다.", "반응이 가장 빠르지만 오차가 더 큽니다."]})
 st.write("**반응 속도 모드**: 구간이 길수록 신호를 많이 모아 정확하지만 움직임을 늦게 따라갑니다.")
-st.dataframe(modes, hide_index=True, alt="반응 속도 모드별 구간 길이와 특징")
+st.table(modes, hide_index=True, alt="반응 속도 모드별 구간 길이와 특징")
 
 st.header("용어 풀이", anchor=False)
 terms = pd.DataFrame([
@@ -72,7 +72,7 @@ terms = pd.DataFrame([
     ("과적합, 과소적합", "과적합은 학습 데이터만 외워 새 자리에서 틀리는 것, 과소적합은 덜 배워서 학습 데이터에서도 틀리는 것."),
     ("튄 값", "다른 값들에서 갑자기 멀리 벗어난 추정. 필터가 걸러서 화면에는 부드럽게 나옵니다."),
 ], columns=["용어", "뜻"])
-st.dataframe(terms, hide_index=True, alt="용어와 뜻")
+st.table(terms, hide_index=True, alt="용어와 뜻")
 
 st.header("문제가 생기면", anchor=False)
 with st.expander("내 위치가 실제와 다르게 나와요"):

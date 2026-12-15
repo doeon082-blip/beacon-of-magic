@@ -61,4 +61,4 @@ with st.sidebar:
     if st.button("광대 핑고 불러내기", icon=":material/magic_button:", type="primary", width="stretch", key="sidebar_clown"):
         clown.show()
 
-page.run()
+c.run_page(page)

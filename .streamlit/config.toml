@@ -2,6 +2,7 @@
 # 글자 대비를 높이려고 본문은 흰색에 가깝게, 기본 글자 크기는 17px, 제목은 굵은 글꼴을 씁니다.
 [client]
 toolbarMode = "minimal"   # 배포(Deploy) 단추 등 이 앱과 상관없는 메뉴를 숨김
+showErrorDetails = "none"   # 코드가 섞인 빨간 에러 대신 앱이 직접 쓴 안내 문구만 보이게
 
 [theme]
 base = "dark"
@@ -11,9 +12,15 @@ secondaryBackgroundColor = "#1A2145"
 textColor = "#FFFFFF"
 linkColor = "#FFD60A"
 borderColor = "#5A66B8"
+blueTextColor = "#8FD3FF"          # 안내 상자(info) 글자: 어두운 바탕에서 잘 읽히게 밝은 하늘색
+orangeTextColor = "#FFC46B"
+redTextColor = "#FF9AA8"
+greenTextColor = "#7DF2B5"
+yellowTextColor = "#FFE680"
+grayTextColor = "#D5DAF2"
 baseRadius = "0.7rem"
 buttonRadius = "full"
-baseFontSize = 17
+baseFontSize = 18
 baseFontWeight = 500
 font = "'Noto Sans KR':https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
 headingFont = "'Black Han Sans':https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap"

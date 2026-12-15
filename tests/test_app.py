@@ -98,3 +98,40 @@ def test_locator_waits_without_a_feed(tmp_path, monkeypatch):
     at.switch_page("app_pages/locator.py").run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("기다리는 중" in i.value for i in at.info)
+
+
+def test_scanner_script_exists_and_has_the_feed_format():
+    """실시간 수신기 파일 경로가 맞는지. (수신기를 흉내 내는 시험은 경로를 못 잡아서 따로 확인)"""
+    import live_feed
+
+    assert live_feed.SCANNER.exists() and live_feed.SCANNER.name == "live_scan.py"
+    assert "epoch,beacon_id,rssi" in live_feed.SCANNER.read_text(encoding="utf-8")
+
+
+def test_a_crashing_page_shows_a_plain_message_not_a_traceback():
+    script = f"""
+import sys
+sys.path.insert(0, {str(APP)!r})
+import common as c
+
+
+class Page:
+    def run(self):
+        raise FileNotFoundError("model.pt")
+
+
+c.run_page(Page())
+"""
+    at = AppTest.from_string(script, default_timeout=60).run()
+    assert not at.exception
+    assert any("필요한 파일을 찾지 못했어요" in e.value for e in at.error)
+    assert not any("Traceback" in str(e.value) for e in at.error)
+
+
+def test_friendly_message_picks_by_error_kind():
+    import common as c
+
+    assert "파일" in c.friendly_message(FileNotFoundError())
+    assert "달라서" in c.friendly_message(ValueError("x"))
+    assert "삐끗" in c.friendly_message(RuntimeError("x"))
+    assert not c.is_flow_control(ValueError("x"))

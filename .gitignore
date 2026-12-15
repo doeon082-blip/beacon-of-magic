@@ -36,3 +36,4 @@ model1_simple_dnn/output/folds.csv
 beacon_live_feed.csv
 .streamlit/secrets.toml
 *.bak
+model1_simple_dnn/output/oof_accurate_mine.pkl

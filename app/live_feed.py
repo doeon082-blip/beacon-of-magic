@@ -16,7 +16,7 @@ import common as c
 
 FEED = Path(tempfile.gettempdir()) / "beacon_live_feed.csv"
 LOG = Path(tempfile.gettempdir()) / "beacon_live_scan.log"
-SCANNER = Path(__file__).resolve().parents[1] / "live_scan.py"
+SCANNER = Path(__file__).resolve().parent / "live_scan.py"
 SCAN_SECONDS = 1800   # 켜 두고 잊어버려도 30분 뒤에는 수신기가 저절로 꺼짐
 
 

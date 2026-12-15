@@ -122,6 +122,42 @@ BEACON_FILE = ROOT / "src" / "beacon" / "beacon.py"
 MAP_HELP = "지도 읽는 법: 원점 (0, 0)은 오른쪽 맨 위입니다. x는 왼쪽으로, y는 아래로 커집니다. 노란 삼각형이 비콘, 흰 점이 진짜 위치, 색 점이 모델의 추정입니다. 굵은 선은 1 m, 옅은 선은 0.5 m 간격입니다."
 
 
+CHART_FONT = 16   # 차트 글자 크기 (기본 12는 너무 작음)
+
+
+def _bigger(axis):
+    """축 하나(또는 축 목록)에 글자 크기를 정하지 않은 곳만 키웁니다."""
+    for one in (axis if isinstance(axis, list) else [axis]):
+        label = one.setdefault("axisLabel", {})
+        label.setdefault("fontSize", CHART_FONT)
+        name = one.setdefault("nameTextStyle", {})
+        name.setdefault("fontSize", CHART_FONT)
+        name.setdefault("color", "#FFFFFF")
+
+
+def echart(option: dict, **kwargs):
+    """st.echarts_chart에 글자를 크게 키운 기본값을 넣어 그립니다. 이미 글자 크기를 정한 곳은 그대로 둡니다."""
+    option = dict(option)
+    option["textStyle"] = {"fontSize": CHART_FONT, "color": "#FFFFFF", **option.get("textStyle", {})}
+    for key in ("xAxis", "yAxis"):
+        if key in option:
+            option[key] = dict(option[key]) if isinstance(option[key], dict) else [dict(a) for a in option[key]]
+            _bigger(option[key])
+    grid = dict(option.get("grid", {}))
+    if isinstance(option.get("legend"), dict):
+        if not {"top", "bottom"} & set(option["legend"]):
+            option["legend"] = {**option["legend"], "top": 0}   # 범례는 위쪽에: 아래쪽 축 숫자와 겹치지 않게
+        if grid:
+            grid["top"] = max(grid.get("top", 0), 56)
+    if grid:
+        grid["bottom"] = max(grid.get("bottom", 0), 52)        # 키운 축 글자가 잘리지 않을 만큼
+        option["grid"] = grid
+    if isinstance(option.get("legend"), dict):
+        option["legend"] = {**option["legend"], "textStyle": {"fontSize": CHART_FONT, "color": "#FFFFFF", **option["legend"].get("textStyle", {})}}
+    option["tooltip"] = {**option.get("tooltip", {}), "textStyle": {"fontSize": CHART_FONT}}
+    return st.echarts_chart(option, **kwargs)
+
+
 def room_chart(series: list[dict], alt: str, visual_map: dict | None = None, height: int = 560, key: str | None = None):
     """방 지도. 방 테두리, 원점, 비콘(좌표 표시)을 항상 같이 그립니다."""
     painted, k = [], 0
@@ -136,29 +172,29 @@ def room_chart(series: list[dict], alt: str, visual_map: dict | None = None, hei
         painted.append(item)
     beacons = {"type": "scatter", "name": "비콘 (고정 위치)", "symbol": "triangle", "symbolSize": 22, "z": 5,
                "itemStyle": {"color": BEACON_COLOR, "borderColor": "#0B1020", "borderWidth": 2},
-               "label": {"show": True, "position": "top", "formatter": "{b}", "fontSize": 14, "fontWeight": "bold", "color": BEACON_COLOR},
+               "label": {"show": True, "position": "top", "formatter": "{b}", "fontSize": 16, "fontWeight": "bold", "color": BEACON_COLOR},
                "data": [{"name": f"{b} ({v['x']:g}, {v['y']:g})", "value": [v["x"], v["y"]]} for b, v in datatools.BEACONS.items()],
                "markArea": {"silent": True, "itemStyle": {"color": "rgba(255,255,255,0.07)", "borderColor": BEACON_COLOR, "borderWidth": 2, "borderType": "dashed"},
                             "data": [[{"coord": [0, 0]}, {"coord": [ROOM_W, ROOM_H]}]]}}
     origin = {"type": "scatter", "name": "원점", "symbol": "rect", "symbolSize": 12, "silent": True, "z": 4,
-              "itemStyle": {"color": "#FFFFFF"}, "label": {"show": True, "position": "left", "formatter": "원점 (0, 0)", "fontSize": 13, "color": "#FFFFFF"},
+              "itemStyle": {"color": "#FFFFFF"}, "label": {"show": True, "position": "left", "formatter": "원점 (0, 0)", "fontSize": 15, "color": "#FFFFFF"},
               "data": [[0, 0]]}
     option = {
-        "textStyle": {"fontSize": 14},
-        "legend": {"top": 0, "textStyle": {"fontSize": 14}, "data": [s["name"] for s in painted if s.get("name")] + [beacons["name"]]},
+        "textStyle": {"fontSize": 16},
+        "legend": {"top": 0, "textStyle": {"fontSize": 16}, "data": [s["name"] for s in painted if s.get("name")] + [beacons["name"]]},
         "tooltip": {},
         "grid": {"left": 70, "right": 30, "top": 60, "bottom": 90 if visual_map else 64},
-        "xAxis": {"type": "value", "name": "x (m)   오른쪽 끝이 0, 왼쪽으로 갈수록 커짐", "nameLocation": "middle", "nameGap": 34, "min": -0.5, "max": ROOM_W + 0.5,
-                  "inverse": True, "interval": 1, "axisLabel": {"fontSize": 14}, "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.14)"}},
+        "xAxis": {"type": "value", "name": "x (m)   오른쪽 끝이 0, 왼쪽으로 갈수록 커짐", "nameLocation": "middle", "nameGap": 34, "min": -1, "max": ROOM_W + 1,
+                  "inverse": True, "interval": 1, "axisLabel": {"fontSize": 16}, "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.14)"}},
                   "minorTick": {"show": True, "splitNumber": 2}, "minorSplitLine": {"show": True, "lineStyle": {"color": "rgba(255,255,255,0.07)"}}},
-        "yAxis": {"type": "value", "name": "y (m)   위쪽 끝이 0, 아래로 갈수록 커짐", "nameLocation": "middle", "nameGap": 44, "min": -0.5, "max": ROOM_H + 0.5,
-                  "inverse": True, "interval": 1, "axisLabel": {"fontSize": 14}, "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.14)"}},
+        "yAxis": {"type": "value", "name": "y (m)   위쪽 끝이 0, 아래로 갈수록 커짐", "nameLocation": "middle", "nameGap": 44, "min": -1, "max": ROOM_H + 1,
+                  "inverse": True, "interval": 1, "axisLabel": {"fontSize": 16}, "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.14)"}},
                   "minorTick": {"show": True, "splitNumber": 2}, "minorSplitLine": {"show": True, "lineStyle": {"color": "rgba(255,255,255,0.07)"}}},
         "series": [*painted, beacons, origin],
     }
     if visual_map:
         option["visualMap"] = {**visual_map, "seriesIndex": 0, "orient": "horizontal", "left": "center", "bottom": 0}
-    st.echarts_chart(option, height=height, alt=alt, **({"key": key} if key else {}))
+    echart(option, height=height, alt=alt, **({"key": key} if key else {}))
 
 
 def marker(name: str, xy, size: int = 24, ripple: bool = False, symbol: str = "circle", label: bool = False) -> dict:
@@ -208,4 +244,61 @@ def metrics(items: list[tuple]):
     with st.container(horizontal=True):
         for item in items:
             label, value, *delta = item
-            st.metric(label, value, *(delta or [None]), border=True)
+            st.metric(label, value, *(delta or [None]), delta_arrow="off", border=True)
+
+
+# ---------- 에러가 나도 코드가 아니라 안내 문구로 ----------
+import functools  # noqa: E402
+import logging  # noqa: E402
+
+_LOG = logging.getLogger("beacon.app")
+_HINTS = [  # (예외 종류, 사람이 읽는 안내)
+    (FileNotFoundError, "필요한 파일을 찾지 못했어요. 모델을 아직 학습하지 않았거나 파일이 옮겨졌을 수 있어요. 학습이 끝난 뒤 다시 열어 보세요."),
+    (MemoryError, "컴퓨터 메모리가 모자랐어요. 다른 프로그램을 닫고 다시 시도해 주세요."),
+    (TimeoutError, "응답이 너무 늦어서 멈췄어요. 잠시 뒤에 다시 시도해 주세요."),
+    (PermissionError, "파일을 열 권한이 없어요. 다른 프로그램이 파일을 쓰고 있는지 확인해 주세요."),
+    ((ValueError, KeyError, IndexError), "입력한 값이나 불러온 자료가 예상과 달라서 계산하지 못했어요. 값을 바꿔서 다시 해 보세요."),
+]
+
+
+def is_flow_control(error: BaseException) -> bool:
+    """st.stop, st.rerun, st.switch_page가 내부적으로 던지는 것은 에러가 아니라 화면 흐름 제어입니다. 그대로 통과시킵니다."""
+    return type(error).__module__.startswith("streamlit.runtime")
+
+
+def friendly_message(error: BaseException) -> str:
+    for kinds, text in _HINTS:
+        if isinstance(error, kinds):
+            return text
+    return "앗, 마술이 잠깐 삐끗했어요. 다시 해 보시거나 새로고침(F5) 해 주세요."
+
+
+def show_error(error: BaseException):
+    """코드와 줄 번호 대신 안내 문구를 보여 주고, 자세한 내용은 접어 둡니다. (서버 기록에는 전부 남김)"""
+    _LOG.exception("화면 오류", exc_info=error)
+    st.error(friendly_message(error), icon=":material/error:")
+    with st.expander("자세히 (문제가 계속되면 이 내용을 알려 주세요)"):
+        st.write(f"{type(error).__name__}: {error}")
+
+
+def guarded(function):
+    """st.fragment 안의 함수를 감싸서, 자동으로 다시 그려지는 부분에서 에러가 나도 안내 문구로 바꿉니다."""
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except Exception as error:  # noqa: BLE001 (무슨 에러든 화면에 안내로 보여 주려고)
+            if is_flow_control(error):
+                raise
+            show_error(error)
+    return wrapper
+
+
+def run_page(page):
+    """고른 화면을 실행합니다. 화면 안에서 에러가 나도 빨간 에러 코드 대신 안내 문구가 나옵니다."""
+    try:
+        page.run()
+    except Exception as error:  # noqa: BLE001
+        if is_flow_control(error):
+            raise
+        show_error(error)

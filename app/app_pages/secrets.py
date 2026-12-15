@@ -1,7 +1,6 @@
 # 결과 해설: 무슨 기법을 썼고, 왜 이런 결과가 나왔는지
 import inspect
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 

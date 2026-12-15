@@ -3,7 +3,6 @@ import pandas as pd
 import streamlit as st
 
 import common as c
-import datatools
 
 fit = c.table("beacon_fit.csv")
 st.write("비콘 위치와 신호 상수(1 m에서의 신호 `p1m`, 경로손실 지수 `n`)는 **비콘 파일의 값을 고정값으로** 씁니다. "

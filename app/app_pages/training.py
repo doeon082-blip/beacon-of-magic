@@ -126,7 +126,7 @@ with demo_tab:
             guess = model(torch.from_numpy(x_test)).numpy() * std + mean
         served = np.clip((guess + c.pre.distance_guess(x_test)) / 2, 0, zoo.ROOM)
         st.session_state.demo_train_result = {
-            "history": history, "verdict": train_demo.diagnose(history), "stopped": history[-1]["stopped"], "best_epoch": result["best_epoch"], "epochs_run": len(history),
+            "history": history, "verdict": train_demo.diagnose(history), "stopped": history[-1]["stopped"], "best_epoch": result["best_epoch"], "kept": history[result["best_epoch"] - 1] if int(patience) else history[-1], "epochs_run": len(history),
             "error_alone": float(np.linalg.norm(guess - y_test, axis=1).mean()), "error_served": float(np.linalg.norm(served - y_test, axis=1).mean()),
             "guess": served, "truth": tuple(float(v) for v in test_point), "label": options[data], "seconds": time.perf_counter() - started}
 
@@ -137,7 +137,7 @@ with demo_tab:
             st.success(f"자동 멈춤이 {saved['epochs_run']}에폭에서 학습을 멈추고, 가장 좋았던 {saved['best_epoch']}에폭의 가중치로 되돌렸습니다. 과적합을 막은 경우입니다.")
         else:
             (st.success if verdict == "적정" else st.warning)(f"판정: **{verdict}**. {reason}")
-        c.metrics([("학습 데이터", saved["label"]), ("학습 오차", f"{saved['history'][-1]['train_m']:.2f} m"), ("검증 오차", f"{saved['history'][-1]['val_m']:.2f} m"),
+        c.metrics([("학습 데이터", saved["label"]), ("학습 오차", f"{saved['kept']['train_m']:.2f} m"), ("검증 오차", f"{saved['kept']['val_m']:.2f} m"),
                    ("새 좌표 오차 (서비스 방식)", f"{saved['error_served']:.2f} m"), ("걸린 시간", f"{saved['seconds']:.1f}초")])
         series = [c.marker("진짜 위치", saved["truth"], size=28, ripple=True),
                   {"type": "scatter", "name": "묶음마다의 추정", "symbolSize": 11, "data": saved["guess"].round(2).tolist()},

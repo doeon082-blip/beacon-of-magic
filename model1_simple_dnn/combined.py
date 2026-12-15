@@ -7,7 +7,6 @@
 import argparse
 import csv
 import json
-import sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 
